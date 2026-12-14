@@ -16,14 +16,14 @@ const SOL = Number(LAMPORTS_PER_SOL);
 
 // ---- entry filters (young, broad, buy-dominated momentum) ----
 const MIN_AGE_SLOTS = 4; // let the first prints land before judging a curve
-const MAX_AGE_SLOTS = 1800; // ~12 minutes at 0.4s/slot: after that, no fresh entry
-const MIN_REAL_SOL = 2.5; // real reserve floor: also makes the 1% cap >= 0.025 SOL
-const MAX_REAL_SOL = 55; // near graduation the easy multiple is gone
-const MIN_TRADES = 14;
-const MIN_BUYERS = 9; // distinct buyer wallets: broad demand, not one whale
-const MIN_BUY_SHARE = 0.62; // buy SOL / (buy + sell SOL) over the curve's life
-const MIN_MULT = 1.25; // price vs creation price: momentum has started
-const MAX_MULT = 4.5; // ...but has not already gone vertical
+const MAX_AGE_SLOTS = 600; // ~4 minutes at 0.4s/slot: only the opening burst pays
+const MIN_REAL_SOL = 1; // real reserve floor (the stake floor binds a bit higher)
+const MAX_REAL_SOL = 4; // bigger curves have already paid their early buyers
+const MIN_TRADES = 6;
+const MIN_BUYERS = 5; // distinct buyer wallets: broad demand, not one whale
+const MIN_BUY_SHARE = 0.7; // buy SOL / (buy + sell SOL) over the curve's life
+const MIN_MULT = 1.05; // price vs creation price: momentum has started
+const MAX_MULT = 2.2; // ...but has not already gone vertical
 const MIN_RECENT_GAIN = 0.02; // price still rising over the recent window
 const RECENT_SLOTS = 60; // recent window, in slots
 const MAX_CREATOR_SELL_SHARE = 0.25; // creator dumping into the book: walk away
@@ -34,13 +34,15 @@ const MAX_STAKE_SOL = 0.22;
 const MIN_STAKE_SOL = 0.02; // comfortably above the 0.01 SOL round-trip guardrail
 
 // ---- exits ----
-const TRAIL_DROP = 0.16; // sell if price falls 16% from the peak since entry
-const HARD_STOP = -0.22; // sell if price is 22% under the entry price
-const TAKE_PROFIT = 0.85; // bank an 85% move instead of round-tripping it
-const MAX_HOLD_SLOTS = 900; // ~6 minutes: momentum that has not paid by then is stale
-const STALL_SLOTS = 140; // no trades at all for this long: the crowd left
+const TRAIL_DROP = 0.06; // sell if price falls 6% from the peak since entry
+const HARD_STOP = -0.07; // sell if price is 7% under the entry price
+const TAKE_PROFIT = 0.22; // bank a 22% move instead of round-tripping it
+const MAX_HOLD_SLOTS = 200; // ~80 seconds: momentum that has not paid is stale
+const STALL_SLOTS = 45; // no trades at all for this long: the crowd left
 
-const BUY_SLIPPAGE_BPS = 900;
+// Tight buy slippage is a filter, not just protection: a curve that jumps
+// more than 1% during the 2-slot latency is one we would be chasing.
+const BUY_SLIPPAGE_BPS = 100;
 const SELL_SLIPPAGE_BPS = 2500; // exits must fill; a rejected sell is the expensive outcome
 
 interface MintStats {
@@ -245,7 +247,9 @@ await runBot({
       const realSol = Number(state.curves.get(mint)!.real_quote_reserves) / SOL;
       // Stake grows with the reserve backing the curve, capped both ways.
       const wanted = Math.min(MAX_STAKE_SOL, Math.max(BASE_STAKE_SOL, realSol * 0.006));
-      const stake = Math.min(BigInt(Math.floor(wanted * SOL)), (cap * 95n) / 100n);
+      const wantedLamports = BigInt(Math.floor(wanted * SOL));
+      const capLamports = (cap * 95n) / 100n;
+      const stake = wantedLamports < capLamports ? wantedLamports : capLamports;
       if (stake < BigInt(Math.floor(MIN_STAKE_SOL * SOL))) continue;
       if (freeCash < stake + txFee) continue;
       const curve = state.curves.get(mint)!;

@@ -19,14 +19,18 @@ enough trades, enough distinct buyer wallets, a high buy share of volume,
 no heavy creator selling, a price that has moved up from creation but not
 gone vertical, and a price still rising over the last minute or so.
 
-Stake size grows with the real SOL reserve backing the curve (the harness
-caps one buy at 1% of that reserve), from 0.06 SOL up to 0.22 SOL, with at
-most 5 positions open at once — so no single coin can sink the book and
-drawdown stays far inside the guardrail.
+Entries are deliberately early and small: only curves a few minutes old
+with 1–4 SOL of real reserve, where the harness's 1%-of-reserve cap keeps
+each stake around 0.02–0.04 SOL, with at most 5 positions open at once — so
+no single coin can sink the book and drawdown stays far inside the
+guardrail. Buy slippage is capped at 1% as a filter: a curve that jumps
+more than that during the 2-slot latency is one we would be chasing.
 
-Exits are mechanical: a trailing stop 16% under the peak price since entry,
-a hard stop 22% under entry, a take-profit at +85%, a time stop after about
-6 minutes, and a stall exit when trading on the coin stops. If the window
+Exits are mechanical and fast: a trailing stop 6% under the peak price
+since entry, a hard stop 7% under entry, a take-profit at +22%, a time stop
+after about 80 seconds, and a stall exit when trading on the coin stops.
+Local dev grading showed slower exits and bigger, later entries mostly pay
+the ~1.25%-per-side curve fees back to the crowd. If the window
 is well along and the bot is short of the 20-coin guardrail, the entry
 filters loosen step by step instead of failing the bar.
 
