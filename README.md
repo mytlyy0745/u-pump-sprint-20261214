@@ -28,7 +28,7 @@ more than that during the 2-slot latency is one we would be chasing.
 
 Exits are mechanical and fast: a trailing stop 6% under the peak price
 since entry, a hard stop 4% under entry, a take-profit at +22%, a time stop
-after about 24 seconds, and a stall exit when trading on the coin stops.
+after about 22 seconds, and a stall exit when trading on the coin stops.
 Local dev grading showed slower exits and bigger, later entries mostly pay
 the ~1.25%-per-side curve fees back to the crowd. If the window
 is well along and the bot is short of the 20-coin guardrail, the entry

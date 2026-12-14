@@ -37,7 +37,7 @@ const MIN_STAKE_SOL = 0.02; // comfortably above the 0.01 SOL round-trip guardra
 const TRAIL_DROP = 0.06; // sell if price falls 6% from the peak since entry
 const HARD_STOP = -0.04; // sell if price is 4% under the entry price: cut losers before fees compound
 const TAKE_PROFIT = 0.22; // bank a 22% move instead of round-tripping it
-const MAX_HOLD_SLOTS = 60; // ~24 seconds: momentum that has not paid is stale
+const MAX_HOLD_SLOTS = 55; // ~22 seconds: shave 5 slots off the time stop — opening bursts decay fast, so freeing the position slot sooner for a fresher curve beats holding stale momentum through curve fees
 const STALL_SLOTS = 45; // no trades at all for this long: the crowd left
 
 // Tight buy slippage is a filter, not just protection: a curve that jumps
