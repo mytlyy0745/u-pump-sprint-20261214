@@ -16,7 +16,7 @@ const SOL = Number(LAMPORTS_PER_SOL);
 
 // ---- entry filters (young, broad, buy-dominated momentum) ----
 const MIN_AGE_SLOTS = 4; // let the first prints land before judging a curve
-const MAX_AGE_SLOTS = 600; // ~4 minutes at 0.4s/slot: only the opening burst pays
+const MAX_AGE_SLOTS = 200; // ~80s at 0.4s/slot: only the opening burst pays; older entries just bleed curve fees
 const MIN_REAL_SOL = 1; // real reserve floor (the stake floor binds a bit higher)
 const MAX_REAL_SOL = 4; // bigger curves have already paid their early buyers
 const MIN_TRADES = 6;
@@ -35,9 +35,9 @@ const MIN_STAKE_SOL = 0.02; // comfortably above the 0.01 SOL round-trip guardra
 
 // ---- exits ----
 const TRAIL_DROP = 0.06; // sell if price falls 6% from the peak since entry
-const HARD_STOP = -0.07; // sell if price is 7% under the entry price
+const HARD_STOP = -0.04; // sell if price is 4% under the entry price: cut losers before fees compound
 const TAKE_PROFIT = 0.22; // bank a 22% move instead of round-tripping it
-const MAX_HOLD_SLOTS = 200; // ~80 seconds: momentum that has not paid is stale
+const MAX_HOLD_SLOTS = 60; // ~24 seconds: momentum that has not paid is stale
 const STALL_SLOTS = 45; // no trades at all for this long: the crowd left
 
 // Tight buy slippage is a filter, not just protection: a curve that jumps
